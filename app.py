@@ -3,8 +3,13 @@ import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import os
+import secrets
+from datetime import timedelta
 from pathlib import Path
 from dotenv import load_dotenv
+
+from admin_routes import admin_bp
+from supabase_client import get_supabase_config, is_supabase_configured
 
 # Always load .env from the same folder as this script, regardless of working directory
 load_dotenv(dotenv_path=Path(__file__).resolve().parent / ".env", override=True)
@@ -14,27 +19,52 @@ MY_EMAIL     = os.getenv("MY_EMAIL")
 APP_PASSWORD = os.getenv("APP_PASSWORD")
 
 app = Flask(__name__)
-app.secret_key = 'super_secret_portfolio_key'  # Needed for flashing messages
+# Prefer FLASK_SECRET_KEY from .env; fall back safely for local dev
+app.secret_key = os.getenv("FLASK_SECRET_KEY") or secrets.token_urlsafe(32)
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.getenv("VERCEL") == "1" or os.getenv("FLASK_ENV") == "production",
+    PERMANENT_SESSION_LIFETIME=timedelta(hours=12),
+    MAX_CONTENT_LENGTH=25 * 1024 * 1024,  # 25 MB upload cap
+)
+
+app.register_blueprint(admin_bp)
 
 @app.route("/")
 def home():
-    return render_template('index.html')
+    sb_url, sb_anon_key = get_supabase_config()
+    return render_template(
+        'index.html',
+        supabase_url=sb_url if is_supabase_configured() else "",
+        supabase_anon_key=sb_anon_key if is_supabase_configured() else "",
+    )
 
 @app.route("/about")
 def about():
-    return render_template('about.html')
+    return redirect(url_for('home') + '#about')
 
 @app.route("/project")
 def projects():
-    return render_template('project.html')
+    return redirect(url_for('home') + '#projects')
 
 @app.route('/pictures')
 def pictures():
-    return render_template("pictures.html")
+    sb_url, sb_anon_key = get_supabase_config()
+    return render_template(
+        "pictures.html",
+        supabase_url=sb_url if is_supabase_configured() else "",
+        supabase_anon_key=sb_anon_key if is_supabase_configured() else "",
+    )
 
 @app.route('/videos')
 def videos():
-    return render_template("videos.html")
+    sb_url, sb_anon_key = get_supabase_config()
+    return render_template(
+        "videos.html",
+        supabase_url=sb_url if is_supabase_configured() else "",
+        supabase_anon_key=sb_anon_key if is_supabase_configured() else "",
+    )
 
 @app.route('/contact', methods=['GET', 'POST'])
 def contact():
@@ -65,9 +95,9 @@ def contact():
             flash("Oops! Something went wrong. Please check your App Password.", "danger")
             print(e)
 
-        return redirect(url_for('contact'))
+        return redirect(url_for('home') + '#contact')
 
-    return render_template("contact.html")
+    return redirect(url_for('home') + '#contact')
 
 if __name__ == '__main__':
     app.run(debug=True)

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard | Maham Portfolio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='portfolio.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+    <script>(function(){try{if(localStorage.getItem('portfolio-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(_){}})();</script>
+</head>
+<body class="admin-body">
+    <div class="admin-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="admin-shell">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <a href="{{ url_for('home') }}" class="admin-brand">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="#F2AD9B" aria-hidden="true">
+                    <path d="M12 1C12.7 7.4 16.6 11.3 23 12C16.6 12.7 12.7 16.6 12 23C11.3 16.6 7.4 12.7 1 12C7.4 11.3 11.3 7.4 12 1Z"/>
+                </svg>
+                <span>
+                    <span class="admin-brand-title">Portfolio</span>
+                    <span class="admin-brand-sub">Admin Studio</span>
+                </span>
+            </a>
+
+            <nav class="admin-nav-list" aria-label="Dashboard sections">
+                <button type="button" class="admin-nav-btn active" data-panel="overview">📊 Overview</button>
+                <button type="button" class="admin-nav-btn" data-panel="projects">🚀 Projects</button>
+                <button type="button" class="admin-nav-btn" data-panel="documents">📄 PDFs &amp; Documents</button>
+                <button type="button" class="admin-nav-btn" data-panel="skills">✨ Skills</button>
+                <button type="button" class="admin-nav-btn" data-panel="education">🎓 Education</button>
+                <button type="button" class="admin-nav-btn" data-panel="experience">💼 Experience</button>
+                <button type="button" class="admin-nav-btn" data-panel="achievements">🏆 Achievements</button>
+                <button type="button" class="admin-nav-btn" data-panel="graphic_design">🎨 Graphic Design</button>
+                <button type="button" class="admin-nav-btn" data-panel="profile">👤 Profile &amp; Links</button>
+            </nav>
+
+            <div class="admin-sidebar-footer">
+                <div class="admin-user-pill">{{ admin_email }}</div>
+                <a href="{{ url_for('home') }}" target="_blank" class="btn-aurora-secondary w-100 py-2" style="font-size:0.84rem;">
+                    View Live Portfolio &nearr;
+                </a>
+                <form method="POST" action="{{ url_for('admin.logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="btn btn-sm w-100 rounded-pill py-2" style="background: rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.2);">
+                        Log Out
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Area -->
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button" class="btn-aurora-secondary admin-mobile-toggle px-3 py-2" id="mobileMenuBtn" aria-label="Toggle sidebar">
+                        &#9776;
+                    </button>
+                    <h1 id="topbarTitle">Overview</h1>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <div id="topbarActions"></div>
+                    <button type="button" class="theme-toggle-btn" aria-label="Switch to dark theme" aria-pressed="false" title="Toggle dark theme">
+                        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                        </svg>
+                        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                <!-- OVERVIEW -->
+                <section class="admin-panel active" id="panel-overview">
+                    <div class="row g-3 mb-4" id="overviewStats">
+                        <div class="col-6 col-lg-4">
+                            <div class="admin-stat-card">
+                                <div class="admin-stat-label">Projects</div>
+                                <div class="admin-stat-value" id="statProjects">—</div>
+                                <div class="admin-stat-meta" id="statProjectsMeta">Loading...</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-4">
+                            <div class="admin-stat-card">
+                                <div class="admin-stat-label">Documents &amp; PDFs</div>
+                                <div class="admin-stat-value" id="statDocuments">—</div>
+                                <div class="admin-stat-meta" id="statDocumentsMeta">Loading...</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-4">
+                            <div class="admin-stat-card">
+                                <div class="admin-stat-label">Skills</div>
+                                <div class="admin-stat-value" id="statSkills">—</div>
+                                <div class="admin-stat-meta">Dynamic proficiency bars</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-4">
+                            <div class="admin-stat-card">
+                                <div class="admin-stat-label">Education</div>
+                                <div class="admin-stat-value" id="statEducation">—</div>
+                                <div class="admin-stat-meta">Academic timeline</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-4">
+                            <div class="admin-stat-card">
+                                <div class="admin-stat-label">Experience</div>
+                                <div class="admin-stat-value" id="statExperience">—</div>
+                                <div class="admin-stat-meta">Roles &amp; internships</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-4">
+                            <div class="admin-stat-card">
+                                <div class="admin-stat-label">Achievements</div>
+                                <div class="admin-stat-value" id="statAchievements">—</div>
+                                <div class="admin-stat-meta">Certifications &amp; awards</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-surface">
+                        <h2 class="serif-heading mb-3" style="font-size:1.35rem;">Quick Actions</h2>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn-aurora-primary" onclick="AdminApp.quickAdd('projects')">+ Add Project</button>
+                            <button type="button" class="btn-aurora-coral" onclick="AdminApp.quickAdd('documents')">+ Upload PDF / Link</button>
+                            <button type="button" class="btn-aurora-secondary" onclick="AdminApp.quickAdd('skills')">+ Add Skill</button>
+                            <button type="button" class="btn-aurora-secondary" onclick="AdminApp.quickAdd('education')">+ Add Education</button>
+                            <button type="button" class="btn-aurora-secondary" onclick="AdminApp.quickAdd('experience')">+ Add Experience</button>
+                            <button type="button" class="btn-aurora-secondary" onclick="AdminApp.quickAdd('achievements')">+ Add Achievement</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PROJECTS -->
+                <section class="admin-panel" id="panel-projects">
+                    <div class="admin-surface mb-4">
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                            <div>
+                                <h2 class="serif-heading m-0" style="font-size:1.25rem;">Project Section Descriptions</h2>
+                                <div class="small" style="color:var(--plum-soft);">Edit the short intro text shown under Highlighted, Software, and Hardware headings.</div>
+                            </div>
+                            <button type="button" class="btn-aurora-secondary py-2 px-3" style="font-size:0.84rem;" id="saveSectionDescsBtn">Save Descriptions</button>
+                        </div>
+                        <div class="row g-3" id="projectSectionsFormWrap">
+                            <div class="col-12 small" style="color:var(--plum-soft);">Loading section descriptions…</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mb-3 align-items-center justify-content-between">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="admin-icon-btn active-filter" data-proj-filter="all">All</button>
+                            <button type="button" class="admin-icon-btn" data-proj-filter="highlighted">Highlighted</button>
+                            <button type="button" class="admin-icon-btn" data-proj-filter="software">Software</button>
+                            <button type="button" class="admin-icon-btn" data-proj-filter="hardware">Hardware</button>
+                            <button type="button" class="admin-icon-btn" data-proj-filter="graphic_design">Graphic Design</button>
+                        </div>
+                    </div>
+                    <div class="row g-3" id="projectsList"></div>
+                </section>
+
+                <!-- DOCUMENTS -->
+                <section class="admin-panel" id="panel-documents">
+                    <div class="row g-3" id="documentsList"></div>
+                </section>
+
+                <!-- SKILLS -->
+                <section class="admin-panel" id="panel-skills">
+                    <div class="row g-3" id="skillsList"></div>
+                </section>
+
+                <!-- EDUCATION -->
+                <section class="admin-panel" id="panel-education">
+                    <div class="row g-3" id="educationList"></div>
+                </section>
+
+                <!-- EXPERIENCE -->
+                <section class="admin-panel" id="panel-experience">
+                    <div class="row g-3" id="experienceList"></div>
+                </section>
+
+                <!-- ACHIEVEMENTS -->
+                <section class="admin-panel" id="panel-achievements">
+                    <div class="row g-3" id="achievementsList"></div>
+                </section>
+
+                <!-- GRAPHIC DESIGN -->
+                <section class="admin-panel" id="panel-graphic_design">
+                    <div class="d-flex flex-wrap gap-2 mb-3 align-items-center justify-content-between">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="admin-icon-btn" data-gd-filter="all">All</button>
+                            <button type="button" class="admin-icon-btn" data-gd-filter="picture">Pictures</button>
+                            <button type="button" class="admin-icon-btn" data-gd-filter="video">Videos</button>
+                            <button type="button" class="admin-icon-btn" data-gd-filter="logo">Logos</button>
+                            <button type="button" class="admin-icon-btn" data-gd-filter="emote">Emotes</button>
+                            <button type="button" class="admin-icon-btn" data-gd-filter="poster">Posters</button>
+                            <button type="button" class="admin-icon-btn" data-gd-filter="banner">Banners</button>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('pictures') }}" target="_blank" class="admin-icon-btn text-decoration-none">Pictures &nearr;</a>
+                            <a href="{{ url_for('videos') }}" target="_blank" class="admin-icon-btn text-decoration-none">Videos &nearr;</a>
+                        </div>
+                    </div>
+                    <div class="row g-3" id="graphicDesignList"></div>
+                </section>
+
+                <!-- PROFILE & SOCIAL LINKS -->
+                <section class="admin-panel" id="panel-profile">
+                    <div class="admin-surface mb-4">
+                        <h2 class="serif-heading mb-4" style="font-size:1.45rem;">Personal Profile</h2>
+                        <form id="profileForm">
+                            <div class="row g-3 align-items-center mb-4">
+                                <div class="col-auto">
+                                    <img id="profilePortraitPreview" src="{{ url_for('static', filename='maham.png') }}" alt="Portrait preview" class="admin-profile-preview">
+                                </div>
+                                <div class="col">
+                                    <label class="form-label aurora-label">Profile Photograph</label>
+                                    <input type="file" id="profilePortraitFile" class="form-control aurora-input mb-2" accept="image/png,image/jpeg,image/webp">
+                                    <input type="text" id="prof_portrait_url" class="form-control aurora-input" placeholder="Or paste image URL / /static/maham.png">
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label aurora-label">Full Name</label>
+                                    <input type="text" id="prof_full_name" class="form-control aurora-input" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label aurora-label">Navbar Brand Name</label>
+                                    <input type="text" id="prof_brand_name" class="form-control aurora-input">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label aurora-label">Professional Headline (Hero Typing Text)</label>
+                                    <input type="text" id="prof_headline" class="form-control aurora-input">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label aurora-label">About Subheadline</label>
+                                    <input type="text" id="prof_subheadline" class="form-control aurora-input">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label aurora-label">Introduction (Primary Paragraph)</label>
+                                    <textarea id="prof_intro_primary" class="form-control aurora-input" rows="2"></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label aurora-label">Introduction (Secondary Paragraph)</label>
+                                    <textarea id="prof_intro_secondary" class="form-control aurora-input" rows="2"></textarea>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label aurora-label">Email Address</label>
+                                    <input type="email" id="prof_email" class="form-control aurora-input">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label aurora-label">University</label>
+                                    <input type="text" id="prof_university" class="form-control aurora-input">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label aurora-label">CV Button Label</label>
+                                    <input type="text" id="prof_cv_title" class="form-control aurora-input" placeholder="📄 View My CV">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label aurora-label">CV / Resume URL (Supabase or Google Drive Link)</label>
+                                    <input type="text" id="prof_cv_url" class="form-control aurora-input" placeholder="https://drive.google.com/...">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label aurora-label">Contact Heading</label>
+                                    <input type="text" id="prof_contact_heading" class="form-control aurora-input">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label aurora-label">Contact Tagline</label>
+                                    <input type="text" id="prof_contact_tagline" class="form-control aurora-input">
+                                </div>
+                            </div>
+
+                            <div class="mt-4">
+                                <button type="submit" class="btn-aurora-primary" id="saveProfileBtn">Save Profile Changes</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="admin-surface">
+                        <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+                            <h2 class="serif-heading m-0" style="font-size:1.35rem;">Social Links</h2>
+                            <button type="button" class="btn-aurora-coral py-2 px-3" style="font-size:0.86rem;" onclick="AdminApp.openSocialModal()">+ Add Social Link</button>
+                        </div>
+                        <div class="row g-3" id="socialLinksList"></div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Reusable Form Modal -->
+    <div class="modal fade admin-modal" id="editorModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editorModalTitle">Edit Item</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="editorModalBody"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-aurora-secondary py-2 px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn-aurora-primary py-2 px-4" id="editorModalSave">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div class="modal fade admin-modal" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Deletion</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="confirmDeleteText">Are you sure you want to delete this item?</div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-aurora-secondary py-2 px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger rounded-pill px-4 py-2 fw-semibold" id="confirmDeleteBtn">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin.js') }}"></script>
+</body>
+</html>
